@@ -1,0 +1,24 @@
+# ModeInventories configuration
+
+sync:
+  # Whether a player's game mode / flight state is taken from the HuskSync snapshot when they arrive.
+  # false = keep the local mode (HuskSync's apply becomes a no-op). Other plugins can still override either
+  # setting per arrival by listening to org.modeinventories.ModeSyncEvent.
+  game-mode: true
+  flight: true
+
+inventories:
+  # false (default): the ender chest is shared by every game mode. true: each game mode has its own.
+  separate-ender-chest: false
+
+creative:
+  # Cancel item drops by players in creative mode (stops creative items being handed to survival players).
+  block-item-drop: false
+
+notifications:
+  # Console commands run after a swap / a failed swap. Placeholders: {player} {from} {to} {from_lower} {to_lower}
+  # Example: - "somenotifier send swapped {player}"
+  swapped-commands: []
+  swap-failed-commands: []
+
+debug: false

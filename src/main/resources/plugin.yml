@@ -1,0 +1,15 @@
+name: ModeInventories
+version: '0.1.0'
+main: org.modeinventories.ModeInventoriesPlugin
+api-version: '1.21'
+depend: [HuskSync]
+description: Separates player inventories by game mode only, synced across a HuskSync cluster.
+commands:
+  modeinv:
+    description: Show a player's mode-inventory state or reload the config.
+    usage: /modeinv status [player] | /modeinv reload
+    permission: modeinventories.admin
+permissions:
+  modeinventories.admin:
+    description: Allows /modeinv.
+    default: op
