@@ -10,6 +10,34 @@ sync:
 inventories:
   # false (default): the ender chest is shared by every game mode. true: each game mode has its own.
   separate-ender-chest: false
+  # true (default): one inventory per game mode. false: one shared "default" inventory; only the arcade mode
+  # (below) is separate. Use false where another plugin already separates inventories (e.g. BentoBox InvSwitcher).
+  by-game-mode: true
+
+arcade:
+  # The arcade mode keeps a player's normal inventory safe while a minigame plugin wipes and refills it.
+  # A player is in arcade mode while in a match world, and from typing one of enter-commands until they reach one.
+  # Entering stashes the normal inventory; leaving restores it. The match inventory itself is discarded.
+  enabled: false
+  # Worlds that count as a match (case-insensitive, * = any text), e.g. SkywarsPlus temporary worlds.
+  match-worlds:
+    - "*_active_*"
+  # Commands that start or join a match. The inventory is stashed before the command runs.
+  enter-commands:
+    - "swp join"
+    - "swp games"
+    - "skywarsplus join"
+    - "skywarsplus games"
+    - "sw join"
+    - "sw games"
+    - "skywars join"
+    - "skywars games"
+  # Worlds a match may be entered from; the command is refused anywhere else. Empty = anywhere.
+  enter-worlds:
+    - "world"
+  # Seconds to stay in arcade mode after an enter command without reaching a match (a game menu that stays open extends it).
+  intent-seconds: 15
+  denied-message: "You can only start a game from the lobby."
 
 creative:
   # Cancel item drops by players in creative mode (stops creative items being handed to survival players).

@@ -2,8 +2,8 @@ name: ModeInventories
 version: '0.1.0'
 main: org.modeinventories.ModeInventoriesPlugin
 api-version: '1.21'
-depend: [HuskSync]
-description: Separates player inventories by game mode only, synced across a HuskSync cluster.
+softdepend: [HuskSync]
+description: Separates player inventories by game mode, plus an arcade mode for minigame matches; synced through HuskSync when present.
 commands:
   modeinv:
     description: Show a player's mode-inventory state or reload the config.

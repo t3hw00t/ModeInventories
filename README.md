@@ -10,8 +10,8 @@ Separate player inventories by **game mode only** (survival, creative, adventure
 ## Requirements
 
 - Paper 1.21.x (built and tested on 1.21.11), Java 21+
-- HuskSync 4.1.0 with `features.inventory`, `features.game_mode` and `features.flight_status` set to `true`. The plugin warns at startup if one is off.
-- The plugin must be installed on **every server in the HuskSync cluster**. A server without it drops the stored per-mode inventories from the next snapshot it saves.
+- Optional: HuskSync 4.1.0 with `features.inventory`, `features.game_mode` and `features.flight_status` set to `true` (the plugin warns at startup if one is off). The plugin must then be installed on **every server in the HuskSync cluster**: a server without it drops the stored per-mode inventories from the next snapshot it saves.
+- Without HuskSync the plugin runs standalone and keeps the stash in each player's own persistent data (saved with the player file); nothing is synced between servers.
 
 ## How it works
 
@@ -25,15 +25,30 @@ On `PlayerGameModeChangeEvent` it swaps the live inventory with the stored one i
 |---|---|---|
 | `sync.game-mode`, `sync.flight` | `true` | Take mode / flight from the HuskSync snapshot on arrival. `false` keeps the local value. |
 | `inventories.separate-ender-chest` | `false` | `true`: each mode has its own ender chest instead of sharing one. |
+| `inventories.by-game-mode` | `true` | `false`: a single shared inventory instead of one per game mode; only the arcade mode is separate. |
+| `arcade.enabled` | `false` | Turn the arcade mode on. |
+| `arcade.match-worlds` | `["*_active_*"]` | Worlds that count as a match (`*` = any text). |
+| `arcade.enter-commands` | SkyWars join/games commands | Commands that start or join a match; the stash is taken before they run. |
+| `arcade.enter-worlds` | `["world"]` | Worlds a match may be started from. Empty = anywhere. |
+| `arcade.intent-seconds` | `15` | Grace period after an enter command without reaching a match; an open game menu extends it. |
 | `creative.block-item-drop` | `false` | Cancel item drops by creative players. |
 | `notifications.swapped-commands`, `swap-failed-commands` | empty | Console commands run after a swap or a failed swap. Placeholders `{player}` `{from}` `{to}` `{from_lower}` `{to_lower}`. |
 
 `/modeinv status [player]` and `/modeinv reload` need `modeinventories.admin` (default: op).
 
+## Arcade mode
+
+Minigame plugins such as SkyWars wipe a player's inventory, XP and effects when they join a match and again when they leave, and never give anything back. The arcade mode makes that harmless: `ARCADE` is a mode key next to the game modes.
+
+- A player is in arcade mode while they are in a match world (`arcade.match-worlds`, for example SkywarsPlus's `*_active_*` worlds) and, for a short grace period, after typing one of `arcade.enter-commands`. The stash is taken **before** the command runs, so the game plugin only ever wipes the empty arcade inventory.
+- Entering stores the normal inventory (and XP level and progress) and starts empty; leaving, dying out, quitting mid-match or the match world disappearing puts the normal inventory back. The arcade inventory itself is discarded.
+- `arcade.enter-worlds` limits where a match may be started from; the command is refused elsewhere (so a player on a protected island cannot start a match from it). If the stash cannot be stored safely the command is cancelled.
+- With `inventories.by-game-mode: false` the plugin keeps one shared "default" inventory next to the arcade one, for servers where another plugin already separates inventories by world.
+
 ## Hooks for other plugins
 
 - `org.modeinventories.ModeSyncEvent`: fired on the main thread just before HuskSync applies a snapshot's game mode and flight. Call `setMode(...)` / `setFlight(...)` to override what is applied (for example to keep a fixed mode on arrival in a world). Inventories follow whatever mode ends up applied.
-- `org.modeinventories.ModeSwapEvent`: fired after each swap (`getFrom()`, `getTo()`).
+- `org.modeinventories.ModeSwapEvent`: fired after each swap (`getFromKey()`, `getToKey()`; `getFrom()`/`getTo()` return the game mode, or `null` for `ARCADE`/`DEFAULT`).
 
 ## Build
 
